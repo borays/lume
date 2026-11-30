@@ -4,8 +4,10 @@ import AppKit
 // 浅色 Prism 默认主题，深色 Monokai。
 
 enum CodeTheme {
-    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> NSColor {
-        NSColor(name: "lume.code") { appearance in
+    // 每种角色必须有独立名字：同名 NSColor 在属性枚举与绘制时会被当成同一目录色，
+    // 全部 run 解析成同一种颜色，自定义词法高亮因此失效。
+    private static func dynamic(_ role: String, _ light: UInt32, _ dark: UInt32) -> NSColor {
+        NSColor(name: "lume.code.\(role)") { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             let hex = isDark ? dark : light
             return NSColor(
@@ -17,14 +19,14 @@ enum CodeTheme {
         }
     }
 
-    static let keyword = dynamic(0x0077AA, 0x66D9EF)
-    static let string = dynamic(0x669900, 0xA6E22E)
-    static let number = dynamic(0x990055, 0xAE81FF)
-    static let comment = dynamic(0x708090, 0x708090)
-    static let command = dynamic(0xDD4A68, 0xE6DB74)
-    static let key = dynamic(0x990055, 0xF92672)
-    static let variable = dynamic(0xEE9900, 0xFD971F)
-    static let plain = dynamic(0x4D4D4D, 0xF8F8F2)
+    static let keyword = dynamic("keyword", 0x0077AA, 0x66D9EF)
+    static let string = dynamic("string", 0x669900, 0xA6E22E)
+    static let number = dynamic("number", 0x990055, 0xAE81FF)
+    static let comment = dynamic("comment", 0x708090, 0x708090)
+    static let command = dynamic("command", 0xDD4A68, 0xE6DB74)
+    static let key = dynamic("key", 0x990055, 0xF92672)
+    static let variable = dynamic("variable", 0xEE9900, 0xFD971F)
+    static let plain = dynamic("plain", 0x4D4D4D, 0xF8F8F2)
 }
 
 enum CodeHighlighter {
