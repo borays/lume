@@ -5,6 +5,8 @@ import SwiftUI
 struct MarkdownPreview: NSViewRepresentable {
     let markdown: String
     let baseURL: URL?
+    /// 当前笔记标识，同文件夹内切换笔记时用它判断需要重置滚动位置。
+    var noteID: String? = nil
     var title: String? = nil
     var fontFamily: String = ""
     var fontSize: CGFloat = 14
@@ -208,11 +210,13 @@ struct MarkdownPreview: NSViewRepresentable {
             width: scrollView.contentSize.width
         )
         let baseChanged = coordinator.lastBaseURL != baseURL
-        guard coordinator.lastMarkdown != cacheKey || baseChanged else {
+        let noteChanged = coordinator.lastNoteID != noteID
+        guard coordinator.lastMarkdown != cacheKey || baseChanged || noteChanged else {
             return
         }
 
-        let visibleOrigin = baseChanged ? NSPoint.zero : NSPoint(x: 0, y: scrollView.contentView.bounds.origin.y)
+        // 换笔记（含同文件夹内切换）一律回到顶部，只有同笔记内的编辑/外观/宽度刷新才保留纵向位置。
+        let visibleOrigin = (baseChanged || noteChanged) ? NSPoint.zero : NSPoint(x: 0, y: scrollView.contentView.bounds.origin.y)
         let selection = textView.selectedRange()
         var options = MarkdownRenderOptions()
         options.baseURL = baseURL
@@ -234,6 +238,7 @@ struct MarkdownPreview: NSViewRepresentable {
 
         coordinator.lastMarkdown = cacheKey
         coordinator.lastBaseURL = baseURL
+        coordinator.lastNoteID = noteID
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
@@ -241,6 +246,7 @@ struct MarkdownPreview: NSViewRepresentable {
         weak var scrollView: NSScrollView?
         var lastMarkdown: String?
         var lastBaseURL: URL?
+        var lastNoteID: String?
         var refresh: (() -> Void)?
         /// 本次渲染里已经补过色的代码块，避免同一段高亮结果被反复写回。
         var patchedHighlightKeys = Set<String>()

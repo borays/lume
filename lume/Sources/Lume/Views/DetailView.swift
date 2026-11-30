@@ -160,6 +160,7 @@ struct DetailView: View {
             MarkdownPreview(
                 markdown: store.previewMarkdown,
                 baseURL: store.currentFolderURL,
+                noteID: store.selectedNoteID,
                 title: store.titleDraft,
                 fontFamily: bridge.fontFamily,
                 fontSize: CGFloat(previewFontSize),
