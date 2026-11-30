@@ -33,6 +33,18 @@ enum DateDisplay {
         return fullFormatter.string(from: date)
     }
 
+    /// 头部「最近修改」专用：时钟图标必须带时刻，旧笔记显示日期+时间。
+    static func compactWithTime(_ date: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) {
+            return timeFormatter.string(from: date)
+        }
+        let thisYear = calendar.component(.year, from: date) == calendar.component(.year, from: Date())
+        let formatter = DateFormatter()
+        formatter.dateFormat = thisYear ? "MM-dd HH:mm" : "yyyy-MM-dd HH:mm"
+        return formatter.string(from: date)
+    }
+
     static func full(_ date: Date) -> String {
         fullFormatter.string(from: date)
     }

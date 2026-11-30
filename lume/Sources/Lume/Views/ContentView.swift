@@ -107,17 +107,15 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .help("导入网页…（⇧⌘I）")
 
-            HStack(spacing: 2) {
+            Picker("视图模式", selection: $store.editorMode) {
                 ForEach(EditorMode.allCases) { mode in
-                    Button {
-                        store.editorMode = mode
-                    } label: {
-                        toolbarIcon(mode.symbol, active: store.editorMode == mode)
-                    }
-                    .buttonStyle(.plain)
-                    .help("\(mode.title)（\(mode.shortcutHint)）")
+                    Image(systemName: mode.symbol).tag(mode)
                 }
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .help("编辑 ⌃⌘1 · 分栏 ⌃⌘2 · 预览 ⌃⌘3")
 
             Button {
                 ThemeManager.shared.toggle()
@@ -164,16 +162,12 @@ struct ContentView: View {
         }
     }
 
-    private func toolbarIcon(_ name: String, active: Bool = false) -> some View {
+    private func toolbarIcon(_ name: String) -> some View {
         Image(systemName: name)
             .font(.system(size: 13.5, weight: .medium))
             .frame(width: 26, height: 22)
-            .foregroundStyle(active ? Color.accentColor : Color.primary)
-            .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(active ? Color.accentColor.opacity(0.15) : Color.clear)
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .foregroundStyle(Color.primary)
+            .contentShape(Rectangle())
     }
 
     private func startSaveAnimation() {

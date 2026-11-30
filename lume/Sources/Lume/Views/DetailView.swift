@@ -50,7 +50,7 @@ struct DetailView: View {
                 if let date = note.date {
                     Label(DateDisplay.full(date), systemImage: "calendar")
                 }
-                Label(DateDisplay.compact(note.modified), systemImage: "clock")
+                Label(DateDisplay.compactWithTime(note.modified), systemImage: "clock")
                     .help("最近修改")
                 Text("\(store.draft.count) 字符")
                     .monospacedDigit()
